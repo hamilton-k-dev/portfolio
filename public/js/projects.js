@@ -34,13 +34,21 @@
 
   // Real shipped projects — newest first. `img` = live screenshot, otherwise glyph fallback.
   const PROJECTS = [
+    { id:'diaspora', cat:'editorial', year:2026, glyph:'◎', featured:true,
+      img:'/img/projects/diaspora.webp',
+      title:'Diaspora Cameroun — Guides Blog',
+      tags:['Next.js','MDX','Prisma','Gemini','Groq'],
+      desc:{ en:"Practical guides for the Cameroonian diaspora — sending money home, paperwork, travel — with an AI writing assistant (Gemini, with Groq as automatic fallback) that drafts articles without ever inventing a figure.",
+             fr:"Des guides pratiques pour la diaspora camerounaise — envoyer de l'argent au pays, démarches, voyages — avec un assistant de rédaction IA (Gemini, avec Groq en secours automatique) qui rédige des articles sans jamais inventer un chiffre." },
+      links:[['case','/projects/diaspora'],['live','https://diaspora-cameroun.vercel.app']] },
+
     { id:'schoolx', cat:'web', year:2026, glyph:'⬡', featured:true,
       img:'/img/projects/schoolx.png',
       title:'SchoolX — School Management SaaS',
       tags:['Next.js','TypeScript','Prisma','PostgreSQL','Multi-tenant'],
-      desc:{ en:'A multi-tenant school-management platform for francophone schools — grades, timetables and report cards in one branded space, with your own domain and language, plus AI-generated report cards.',
-             fr:'Une plateforme de gestion scolaire multi-locataire pour les écoles francophones — notes, emplois du temps et bulletins dans un seul espace à votre marque, avec votre domaine et votre langue, et des bulletins générés par IA.' },
-      links:[['live','https://schoolx-beta.vercel.app']] },
+      desc:{ en:'A multi-tenant school-management platform for francophone schools — grades, timetables and report cards in one branded space, with your own domain and language, plus automatic timetable generation.',
+             fr:'Une plateforme de gestion scolaire multi-locataire pour les écoles francophones — notes, emplois du temps et bulletins dans un seul espace à votre marque, avec votre domaine et votre langue, et la génération automatique des emplois du temps.' },
+      links:[['case','/projects/schoolx'],['live','https://schoolx-beta.vercel.app']] },
 
     { id:'chatflow', cat:'web', year:2026, glyph:'◐', featured:true,
       img:'/img/projects/chatflow.png',
@@ -53,10 +61,10 @@
     { id:'phishguard', cat:'ai', year:2026, glyph:'⌬', featured:true,
       img:'/img/projects/phishing.png',
       title:'PhishGuard — Phishing Detection',
-      tags:['Next.js','TypeScript','Machine Learning','Python'],
-      desc:{ en:'Paste any suspicious URL and PhishGuard scans it in seconds — checking phishing indicators, malicious keywords and domain reputation with an ML classifier.',
-             fr:"Collez une URL suspecte et PhishGuard l'analyse en quelques secondes — vérification des indicateurs de phishing, mots-clés malveillants et réputation du domaine via un classifieur ML." },
-      links:[['live','https://phishing-detection-app-delta.vercel.app'],['github','https://github.com/hamilton-k-dev/phishing_detection_app']] },
+      tags:['Next.js','TypeScript','Prisma','Security'],
+      desc:{ en:'Paste any suspicious URL and PhishGuard scans it in seconds — checking phishing indicators, malicious keywords and domain reputation, with an explainable 0–100 risk score.',
+             fr:"Collez une URL suspecte et PhishGuard l'analyse en quelques secondes — vérification des indicateurs de phishing, mots-clés malveillants et réputation du domaine, avec un score de risque explicable de 0 à 100." },
+      links:[['case','/projects/phishguard'],['live','https://phishing-detection-app-delta.vercel.app'],['github','https://github.com/hamilton-k-dev/phishing_detection_app']] },
 
     { id:'pdfforge', cat:'tooling', year:2026, glyph:'⬡',
       img:'/img/projects/pdfforge.png',
@@ -118,7 +126,7 @@
       tags:['Next.js','better-auth','Prisma','Resend'],
       desc:{ en:'A refurbished-electronics store with real authentication, a Postgres product catalogue, and a per-user cart and checkout that persist. One-click demo account, so the whole flow can be tried without registering.',
              fr:"Une boutique d'électronique reconditionnée avec authentification réelle, catalogue en base Postgres, panier et commande persistés par utilisateur. Compte de démonstration en un clic, pour parcourir tout le tunnel sans s'inscrire." },
-      links:[['live','https://ecommerce-smoky-sigma-64.vercel.app/'],['github','https://github.com/hamilton-k-dev/ecommerce']] },
+      links:[['case','/projects/voltcrate'],['live','https://ecommerce-smoky-sigma-64.vercel.app/'],['github','https://github.com/hamilton-k-dev/ecommerce']] },
 
     { id:'expense', cat:'fintech', year:2026, glyph:'◆',
       img:'/img/projects/expenseiq.png',
@@ -138,7 +146,7 @@
 
   function linkHtml(kind, url) {
     const href = url || '#';
-    const blank = href !== '#' ? ' target="_blank" rel="noopener noreferrer"' : '';
+    const blank = (href !== '#' && !href.startsWith('/')) ? ' target="_blank" rel="noopener noreferrer"' : '';
     if (kind === 'github') return `<a class="proj-link" href="${href}"${blank}>${gh}GitHub</a>`;
     if (kind === 'demo')   return `<a class="proj-link" href="${href}"${blank}>${ext}${t(STR.link_demo)}</a>`;
     if (kind === 'live')   return `<a class="proj-link" href="${href}"${blank}>${ext}${t(STR.link_live)}</a>`;

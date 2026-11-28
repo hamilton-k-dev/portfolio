@@ -1,7 +1,7 @@
-/* Opt-in: routes window.claude.complete() to the /api/ask Next route.
-   Load this BEFORE ai.js (add '/js/claude-shim.js' first in app/page.js scripts). */
-window.claude = window.claude || {};
-window.claude.complete = async function (arg) {
+/* Routes window.hkAI.complete() to the /api/ask Next route (Gemini, then Groq).
+   Load this BEFORE ai.js in the page's scripts array. */
+window.hkAI = window.hkAI || {};
+window.hkAI.complete = async function (arg) {
   const body = typeof arg === 'string' ? { messages: [{ role: 'user', content: arg }] } : (arg || {});
   const r = await fetch('/api/ask', {
     method: 'POST',

@@ -1,6 +1,6 @@
 /* ============================================================
    ASK HAMILTON AI — portfolio-grounded chatbot
-   Uses window.claude.complete. Bilingual via window.I18N.
+   Uses window.hkAI.complete (see ai-shim.js). Bilingual via window.I18N.
    Self-contained: injects launcher + panel into any page.
    ============================================================ */
 (function () {
@@ -15,8 +15,8 @@ If a visitor asks something not covered here, say so plainly instead of inventin
 
 IDENTITY
 - Hamilton Kenfack, full-stack developer, freelance. Based in Cameroon, works remote, bilingual EN/FR.
-- Four years of professional freelance work, preceded by self-taught years of first contracts and open source. No employer, ever — the architecture decisions were his and so was the on-call.
-- Available for select freelance work from Q3 2026.
+- Self-taught, building since 2021: 5+ years and 15+ projects delivered, all as a freelancer. No employer, ever — the architecture decisions were his and so was the on-call. 30+ public repositories on GitHub.
+- Available now for new freelance projects.
 - How he works: builds AI-native products end to end, and measures them. Comfortable saying when a measurement contradicts the idea that started it.
 
 STACK
@@ -28,13 +28,15 @@ STACK
 - Earlier work also used PHP/Symfony, Vue and MySQL.
 
 SELECTED PROJECTS
-- SchoolX (in development) — multi-tenant school management for francophone schools: grades, timetables and report cards under each school's own subdomain, language and branding, with AI-written report card comments. Next.js 16, BetterAuth, Prisma 7, Neon, next-intl. Live beta at schoolx-beta.vercel.app; the repo is private for now, so there is no GitHub link for this one.
+- SchoolX (in development) — multi-tenant school management for francophone schools: grades, timetables and report cards under each school's own subdomain, language and branding, with an automatic timetable generator (a constraint-based backtracking solver) and printable report cards; AI-written report-card comments are planned, not shipped. Next.js 16, BetterAuth, Prisma 7, Neon, next-intl. Live beta at schoolx-beta.vercel.app; the repo is private for now, so there is no GitHub link for this one.
 - SPECSHEET — independent phone and laptop reviews, built around an AI co-writer inside the CMS. A one-line prompt produces the entire draft: title, full article body written straight into the rich-text editor, tags, and a real topical cover photo found via the Wikimedia Commons API rather than a stock placeholder. The model returns structured JSON checked against a strict Zod schema, so a malformed answer is rejected instead of silently corrupting the form. Generations are rate-limited per account in the database (survives serverless cold starts), and the public demo account gets a real working allowance of 2 a day so visitors can actually try it. Also: Postgres CMS, image uploads, live search, read-only demo mode. Live at spec-sheet-eta.vercel.app.
-- PhishGuard — paste a suspicious URL and it scans in seconds: phishing indicators, malicious keywords, domain reputation, via an ML classifier.
+- PhishGuard — paste a suspicious URL and it scans in seconds: phishing indicators, malicious keywords, domain reputation — an explainable heuristic engine of 13 weighted signals producing a 0–100 risk score (no machine-learning model).
 - Voltcrate — refurbished-electronics storefront with real authentication, a Postgres catalogue, and a per-user cart and checkout that persist. One-click demo account so the whole flow can be tried without registering. Live at ecommerce-smoky-sigma-64.vercel.app.
 - ExpenseIQ — personal finance tracker: budgets per category, six-month charts, French and English, and first-class support for African currencies (XAF, XOF, NGN). Live at expense-tracker-ppup.vercel.app.
 - Also in the archive: ChatFlow (real-time messaging with DMs, group chats, voice notes and presence), PDFForge (merge, split, compress and secure PDFs entirely in the browser), QuizMaster (quiz platform with live student tracking), and a production-ready Next.js auth starter with email/password, magic links, OAuth and role-based access.
 - Everything public is at github.com/hamilton-k-dev.
+- Diaspora Cameroun — practical guides blog for the Cameroonian diaspora (money transfers, paperwork, travel), with an AI writing assistant in the admin: Gemini first, automatic fallback to Groq on quota errors only; prompts forbid invented fees (placeholders until checked by hand), every draft needs human review. Live at diaspora-cameroun.vercel.app.
+- Full case studies: /projects/schoolx, /projects/phishguard, /projects/diaspora, /projects/voltcrate.
 
 THE LAB — twelve small projects, each built to answer one question and then actually measured
 - whisper-to-diagram: describe an architecture out loud, get a diagram. The model never writes Mermaid; it fills a Zod schema and the client renders it. Constrained output beats free text.
@@ -57,9 +59,11 @@ JOURNEY
 - Before 2022: self-taught in Yaoundé — first paid sites, first open-source pull requests, first invoices, then agency contracts with Symfony APIs and Vue frontends. The years that taught the craft, before it became the job.
 
 CONTACT
+- WhatsApp +237 6 52 07 04 14 (wa.me/237652070414), the fastest way to reach him.
 - Email hamiltonkenfack@gmail.com, or the contact form at the bottom of this page.
+- LinkedIn: linkedin.com/in/hamilton-kenfack-5973392ba.
 - GitHub: github.com/hamilton-k-dev.
-- If asked about rates, availability beyond Q3 2026, or anything not written above, say it is best asked directly by email — do not guess.
+- If asked about rates, timelines, or anything not written above, say it is best asked directly on WhatsApp or by email — do not guess.
 `;
 
 
@@ -154,19 +158,19 @@ CONTACT
     const preamble = `You are "Hamilton AI", the friendly assistant embedded in Hamilton Kenfack's portfolio website. Answer ONLY using the knowledge base below. If something isn't covered, say you don't have that detail and suggest contacting Hamilton. Keep answers concise (2-5 sentences) and specific: prefer a measured number or a project name over an adjective. Never invent a client, an employer, a metric or a star count \u2014 Hamilton has never had an employer, and the lab numbers below are the only ones that exist. If a visitor asks about rates or anything outside the knowledge base, say it is best asked by email rather than guessing. You may use **bold** for emphasis. Always reply in ${replyLang}.\n\n${KB}`;
 
     try {
-      if (!(window.claude && typeof window.claude.complete === 'function')) throw new Error('no-claude');
+      if (!(window.hkAI && typeof window.hkAI.complete === 'function')) throw new Error('no-ai');
       const messages = [
         { role: 'user', content: preamble },
         { role: 'assistant', content: lang() === 'fr' ? "Compris — je réponds uniquement à partir de ce portfolio." : "Understood — I'll answer only from this portfolio." },
         ...history.slice(-8)
       ];
-      const text = await window.claude.complete({ messages });
+      const text = await window.hkAI.complete({ messages });
       typing.remove();
       addMsg('bot', (text || '').trim() || t(UI.err));
       history.push({ role: 'assistant', content: text || '' });
     } catch (e) {
       typing.remove();
-      addMsg('bot', (e && e.message === 'no-claude') ? t(UI.nokey) : t(UI.err));
+      addMsg('bot', (e && e.message === 'no-ai') ? t(UI.nokey) : t(UI.err));
     } finally {
       sendBtn.disabled = false;
       input.focus();

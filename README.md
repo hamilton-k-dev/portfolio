@@ -35,8 +35,9 @@ Lint:
         page.tsx             Home route  (/)
         home-markup.ts       Home markup (generated from index.html body)
         projects/page.tsx    Archive route (/projects)
+        projects/[slug]/     Case-study pages (/projects/<slug>), content in projects/case-studies.ts
         projects-markup.ts   Archive markup (generated from projects.html body)
-        api/ask/route.ts     Optional Anthropic proxy for the AI chatbot
+        api/ask/route.ts     AI chatbot endpoint (Gemini, Groq as fallback)
       types/global.d.ts      Window typings for the bootstrap globals
     public/js/               Vanilla engines (Three.js scene, i18n, interactions, AI, lab…)
 
@@ -55,13 +56,13 @@ localStorage; the EN|FR switch in the header overrides it.
 
 ## "Ask Hamilton AI" chatbot
 
-By default the chatbot shows a graceful "not available" message. To enable real answers:
+Set GEMINI_API_KEY and/or GROQ_API_KEY (see .env.example). Without either, the
+chatbot answers with a short "not configured" message.
 
-1. Copy .env.local.example to .env.local and set ANTHROPIC_API_KEY.
-2. In src/app/page.tsx, add "/js/claude-shim.js" as the FIRST entry of the scripts array.
-
-The shim routes window.claude.complete() to src/app/api/ask/route.ts, which
-proxies to the Anthropic Messages API. The bot is grounded only on the knowledge
+public/js/ai-shim.js routes window.hkAI.complete() to src/app/api/ask/route.ts.
+Gemini answers first; only on a quota or rate-limit error does the same request
+go to Groq, so a real misconfiguration is never hidden behind the fallback.
+Both are used on their free tiers. The bot is grounded only on the knowledge
 base in public/js/ai.js.
 
 ## Notes
