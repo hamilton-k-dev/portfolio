@@ -1011,6 +1011,10 @@ body.no-scroll {
   margin: 0 auto;
   width: 100%;
 }
+/* the spinning rings are squares: their corners stick out while rotating */
+#skills {
+  overflow-x: clip;
+}
 .orbit-core {
   position: absolute;
   inset: 0;
@@ -1355,9 +1359,18 @@ body.no-scroll {
     max-height 0.45s var(--ease),
     opacity 0.4s;
 }
-.proj:hover .proj-actions {
+.proj:hover .proj-actions,
+.proj:focus-within .proj-actions {
   max-height: 60px;
   opacity: 1;
+}
+/* Touch screens have no hover, so the links would never appear: keep them shown. */
+@media (hover: none) {
+  .proj-actions {
+    max-height: none;
+    opacity: 1;
+    flex-wrap: wrap;
+  }
 }
 .proj-link {
   font-family: "JetBrains Mono", monospace;
