@@ -304,4 +304,6 @@
       scrollP = Math.max(0, Math.min(1, v));
     },
   };
+  // app.js may have finished the boot sequence before this script arrived
+  if (typeof window.__hkHeroReady === 'function') window.__hkHeroReady();
 })();

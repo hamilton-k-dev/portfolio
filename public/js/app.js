@@ -49,6 +49,9 @@
     if (runBoot._started) return; runBoot._started = true;
     let p = 0, li = 0;
     const total = 408;
+    // If the page took a while to arrive (slow connection), the visitor has
+    // already waited: run the same sequence about three times faster.
+    const late = performance.now() > 3000;
     const tick = () => {
       p += Math.random() * 9 + 3;
       if (p > 100) p = 100;
@@ -57,8 +60,8 @@
       const LOGS = bootLogs();
       const idx = Math.min(LOGS.length - 1, Math.floor((p / 100) * LOGS.length));
       if (idx !== li) { li = idx; logEl.innerHTML = LOGS[idx]; }
-      if (p < 100) setTimeout(tick, 130 + Math.random() * 120);
-      else setTimeout(finishBoot, 480);
+      if (p < 100) setTimeout(tick, late ? 45 + Math.random() * 40 : 130 + Math.random() * 120);
+      else setTimeout(finishBoot, late ? 160 : 480);
     };
     tick();
   }
@@ -73,16 +76,20 @@
   /* ============================================================
      HERO ENTRANCE
      ============================================================ */
+  function initHeroScene() {
+    if (initHeroScene._done) return; initHeroScene._done = true;
+    try {
+      window.HeroScene.init($('#hero-canvas'), {
+        accent: T.accent, accent2: (ACCENTS[T.accent] || {}).a2,
+        motion: reduce ? 0 : T.motion / 7, density: T.density
+      });
+    } catch (e) { console.warn('hero scene failed', e); }
+  }
   function startHero() {
-    // init 3D
-    if (window.THREE && window.HeroScene) {
-      try {
-        window.HeroScene.init($('#hero-canvas'), {
-          accent: T.accent, accent2: (ACCENTS[T.accent] || {}).a2,
-          motion: reduce ? 0 : T.motion / 7, density: T.density
-        });
-      } catch (e) { console.warn('hero scene failed', e); }
-    }
+    // init 3D — now if Three.js is already here, otherwise as soon as
+    // hero3d.js arrives (it is loaded after this file, see app/page.tsx)
+    if (window.THREE && window.HeroScene) initHeroScene();
+    else window.__hkHeroReady = initHeroScene;
     // text entrance — CSS keyframes whose end-state is the natural visible style.
     // Safety net: remove the class after the entrance window so content can never
     // get stuck in the hidden start-state (e.g. if animations are throttled).
@@ -473,8 +480,11 @@
     pctEl.textContent = '100'; pr.style.strokeDashoffset = 0;
     setTimeout(finishBoot, 120);
   } else {
-    window.addEventListener('load', () => setTimeout(runBoot, 200));
-    // fallback if load already fired
-    if (document.readyState === 'complete') setTimeout(runBoot, 300);
+    // Start straight away rather than on window 'load': on a slow mobile
+    // connection 'load' waits for every image, which kept visitors on a black
+    // screen for 15 s or more. Nothing the boot sequence needs is pending.
+    setTimeout(runBoot, 200);
+    // and never keep the page behind the boot screen for long
+    setTimeout(finishBoot, 5000);
   }
 })();
